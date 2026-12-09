@@ -44,7 +44,7 @@ export class ReservaApi {
   private readonly http = inject(HttpClient);
   private readonly url = isDevMode()
     ? 'http://localhost:3000/api/reservas'
-    : 'https://aura-stetic-spa-examen.onrender.com/api/reservas';
+    : 'https://aura-spa-api.onrender.com/api/reservas';
 
   listar() {
     return this.http.get<Reserva[]>(this.url);
