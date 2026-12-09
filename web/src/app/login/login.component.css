@@ -1,0 +1,136 @@
+:host {
+  display: block;
+  min-height: 100vh;
+  color: #f7efe5;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+.login-page {
+  display: grid;
+  min-height: 100vh;
+  place-items: center;
+  padding: 2rem 1rem;
+  background:
+    linear-gradient(135deg, rgba(23, 19, 16, 0.94), rgba(49, 39, 31, 0.88)),
+    url('/img/ambiente-aura-stetic-spa.webp') center / cover;
+}
+
+.login-card {
+  width: min(100%, 430px);
+  padding: clamp(1.75rem, 6vw, 3rem);
+  border: 1px solid rgba(198, 157, 103, 0.4);
+  border-radius: 20px;
+  background: rgba(26, 22, 19, 0.94);
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.35);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 2.5rem;
+  color: #f7efe5;
+  font-family: Georgia, serif;
+  font-size: 1.15rem;
+  text-decoration: none;
+}
+
+.brand img {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+}
+
+.brand em {
+  color: #d3ad79;
+  font-size: 0.95rem;
+}
+
+.eyebrow {
+  margin: 0 0 0.5rem;
+  color: #d3ad79;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: clamp(2rem, 7vw, 2.7rem);
+  font-weight: 400;
+}
+
+.intro {
+  margin: 0.75rem 0 1.75rem;
+  color: #d2c8bc;
+  line-height: 1.6;
+}
+
+form {
+  display: grid;
+  gap: 0.65rem;
+}
+
+label {
+  margin-top: 0.5rem;
+  color: #e9dfd3;
+  font-size: 0.9rem;
+}
+
+input {
+  width: 100%;
+  min-height: 48px;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid #756450;
+  border-radius: 8px;
+  outline: none;
+  background: #211d19;
+  color: #fff;
+  font: inherit;
+}
+
+input:focus {
+  border-color: #c69d67;
+  box-shadow: 0 0 0 3px rgba(198, 157, 103, 0.18);
+}
+
+button {
+  min-height: 49px;
+  margin-top: 0.75rem;
+  border: 0;
+  border-radius: 999px;
+  background: #b99362;
+  color: #1c1712;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.error {
+  margin: 0.5rem 0 0;
+  color: #ffb5a9;
+  font-size: 0.9rem;
+}
+
+.back-link {
+  display: block;
+  margin-top: 1.5rem;
+  color: #d3ad79;
+  font-size: 0.9rem;
+  text-align: center;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
