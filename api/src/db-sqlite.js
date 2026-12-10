@@ -161,7 +161,7 @@ const listar = () =>
 
 const listarPorTelefono = (telefono) =>
   db.prepare(`
-    SELECT id, servicio, fecha, hora, estado
+    SELECT id, nombre, servicio, fecha, hora, estado
     FROM reservas
     WHERE telefono = ?
     ORDER BY fecha, hora

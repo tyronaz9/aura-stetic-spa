@@ -36,7 +36,11 @@ app.get('/api/reservas/cliente', async (req, res) => {
   }
 
   try {
-    return res.json(await db.listarPorTelefono(telefono));
+    const citas = await db.listarPorTelefono(telefono);
+    return res.json(citas.map((cita) => ({
+      ...cita,
+      nombre: String(cita.nombre ?? '').trim().split(/\s+/)[0] ?? '',
+    })));
   } catch (error) {
     console.error('Error al consultar citas del cliente:', error);
     return res.status(500).json({ errores: ['No se pudieron consultar las citas.'] });

@@ -34,7 +34,7 @@ const enviar = (datos) =>
 
 test('POST crea una reserva y responde 201', async () => {
   const respuesta = await enviar({
-    nombre: 'Ana Pérez',
+    nombre: 'Ana María Pérez',
     telefono: '0991234567',
     servicio: 'Limpieza básica',
     fecha: '2099-12-31',
@@ -48,7 +48,7 @@ test('POST crea una reserva y responde 201', async () => {
   assert.equal(respuesta.status, 201);
 
   const reserva = await respuesta.json();
-  assert.equal(reserva.nombre, 'Ana Pérez');
+  assert.equal(reserva.nombre, 'Ana María Pérez');
   assert.equal(reserva.numeroComprobante, '123456789');
   assert.equal(reserva.banco, 'Banco Pichincha');
   assert.equal(reserva.fechaDeposito, '2099-12-30');
@@ -82,6 +82,7 @@ test('GET /cliente devuelve solo citas del teléfono solicitado', async () => {
   assert.equal(respuesta.status, 200);
   assert.deepEqual(await respuesta.json(), [{
     id: idReserva,
+    nombre: 'Ana',
     servicio: 'Limpieza básica',
     fecha: '2099-12-31',
     hora: '14:00',

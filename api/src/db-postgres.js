@@ -101,7 +101,7 @@ async function listar() {
 
 async function listarPorTelefono(telefono) {
   const resultado = await pool.query(`
-    SELECT id, servicio, fecha, hora, estado
+    SELECT id, nombre, servicio, fecha, hora, estado
     FROM reservas
     WHERE telefono = $1
     ORDER BY fecha ASC NULLS LAST, hora ASC NULLS LAST
