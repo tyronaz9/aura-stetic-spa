@@ -29,3 +29,6 @@ build/
 
 # Angular
 .angular/
+
+# Las capturas de evidencia se adjuntan al informe; no publicar imágenes sensibles.
+/evidencias/*.png

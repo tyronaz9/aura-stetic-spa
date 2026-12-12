@@ -1,0 +1,9 @@
+node_modules
+.angular
+dist
+.env
+.env.*
+!.env.example
+.git
+coverage
+npm-debug.log*

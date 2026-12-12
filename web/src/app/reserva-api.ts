@@ -1,5 +1,6 @@
-import { Injectable, inject, isDevMode } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { environment } from '../environments/environment';
 
 export type EstadoReserva =
   | 'pendiente'
@@ -42,9 +43,7 @@ export interface ConsultaCita {
 @Injectable({ providedIn: 'root' })
 export class ReservaApi {
   private readonly http = inject(HttpClient);
-  private readonly url = isDevMode()
-    ? 'http://localhost:3000/api/reservas'
-    : 'https://aura-spa-api.onrender.com/api/reservas';
+  private readonly url = `${environment.apiUrl}/reservas`;
 
   listar() {
     return this.http.get<Reserva[]>(this.url);
