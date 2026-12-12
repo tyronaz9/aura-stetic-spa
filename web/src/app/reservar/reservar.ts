@@ -12,7 +12,6 @@ import {
 import { ActivatedRoute } from '@angular/router';
 import { finalize } from 'rxjs';
 import { ReservaApi } from '../reserva-api';
-import type { Reserva } from '../reserva-api';
 
 const HORARIOS_DISPONIBLES = [
   '08:00',
@@ -25,6 +24,26 @@ const HORARIOS_DISPONIBLES = [
   '16:00',
   '17:00',
 ];
+
+const RELOJ_ECUADOR = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'America/Guayaquil',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+  hourCycle: 'h23',
+});
+
+function fechaYHoraEcuador(ahora = new Date()): { fecha: string; hora: string } {
+  const partes = Object.fromEntries(
+    RELOJ_ECUADOR.formatToParts(ahora).map(({ type, value }) => [type, value]),
+  );
+  return {
+    fecha: `${partes['year']}-${partes['month']}-${partes['day']}`,
+    hora: `${partes['hour']}:${partes['minute']}`,
+  };
+}
 
 const fechaNoPasada: ValidatorFn = (
   control: AbstractControl,
@@ -46,17 +65,11 @@ const fechaNoPasada: ValidatorFn = (
     return { fechaInvalida: true };
   }
 
-  const hoy = new Date();
-  hoy.setHours(0, 0, 0, 0);
-
-  return seleccionada < hoy ? { fechaPasada: true } : null;
+  return valor < fechaYHoraEcuador().fecha ? { fechaPasada: true } : null;
 };
 
-function fechaLocalHoy(): string {
-  const hoy = new Date();
-  const mes = String(hoy.getMonth() + 1).padStart(2, '0');
-  const dia = String(hoy.getDate()).padStart(2, '0');
-  return `${hoy.getFullYear()}-${mes}-${dia}`;
+function fechaHoyEcuador(): string {
+  return fechaYHoraEcuador().fecha;
 }
 
 @Component({
@@ -71,12 +84,12 @@ export class ReservarComponent implements OnInit {
   private readonly ruta = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
 
-  protected readonly minFecha = fechaLocalHoy();
+  protected readonly minFecha = fechaHoyEcuador();
   protected readonly guardando = signal(false);
   protected readonly mensaje = signal('');
   protected readonly esError = signal(false);
   protected readonly horarios = HORARIOS_DISPONIBLES;
-  protected readonly reservas = signal<Reserva[]>([]);
+  protected readonly ocupados = signal<string[]>([]);
   protected readonly cargandoHorarios = signal(false);
   protected readonly disponibilidadCargada = signal(false);
   protected readonly errorHorarios = signal('');
@@ -148,7 +161,7 @@ export class ReservarComponent implements OnInit {
       this.mostrar('Esa hora ya pasó para hoy. Elige una hora posterior.', true);
       return;
     }
-    if (this.horarioOcupado(datos.hora, datos.fecha)) {
+    if (this.horarioOcupado(datos.hora)) {
       this.formulario.controls.hora.setValue('');
       this.cargarDisponibilidad(datos.fecha);
       this.mostrar('Ese horario ya está reservado. Elige otra hora.', true);
@@ -188,12 +201,8 @@ export class ReservarComponent implements OnInit {
       });
   }
 
-  protected horarioOcupado(hora: string, fecha = this.formulario.controls.fecha.value): boolean {
-    return this.reservas().some((reserva) =>
-      reserva.fecha === fecha
-      && reserva.hora === hora
-      && reserva.estado !== 'cancelada'
-    );
+  protected horarioOcupado(hora: string): boolean {
+    return this.ocupados().includes(hora);
   }
 
   protected horarioDisponible(hora: string): boolean {
@@ -203,11 +212,8 @@ export class ReservarComponent implements OnInit {
   }
 
   protected horarioPasado(hora: string, fecha = this.formulario.controls.fecha.value): boolean {
-    if (fecha !== fechaLocalHoy()) return false;
-
-    const ahora = new Date();
-    const horaActual = `${String(ahora.getHours()).padStart(2, '0')}:${String(ahora.getMinutes()).padStart(2, '0')}`;
-    return hora <= horaActual;
+    const ahora = fechaYHoraEcuador();
+    return fecha === ahora.fecha && hora <= ahora.hora;
   }
 
   protected actualizarDisponibilidad(): void {
@@ -226,7 +232,7 @@ export class ReservarComponent implements OnInit {
     const solicitud = ++this.solicitudDisponibilidad;
     this.disponibilidadCargada.set(false);
     this.errorHorarios.set('');
-    this.reservas.set([]);
+    this.ocupados.set([]);
 
     if (!fecha || fecha < this.minFecha) {
       this.cargandoHorarios.set(false);
@@ -234,16 +240,16 @@ export class ReservarComponent implements OnInit {
     }
 
     this.cargandoHorarios.set(true);
-    this.api.listar()
+    this.api.consultarDisponibilidad(fecha)
       .pipe(finalize(() => {
         if (solicitud === this.solicitudDisponibilidad) {
           this.cargandoHorarios.set(false);
         }
       }))
       .subscribe({
-        next: (reservas) => {
+        next: ({ ocupados }) => {
           if (solicitud !== this.solicitudDisponibilidad) return;
-          this.reservas.set(reservas);
+          this.ocupados.set(ocupados);
           this.disponibilidadCargada.set(true);
         },
         error: (error: HttpErrorResponse) => {

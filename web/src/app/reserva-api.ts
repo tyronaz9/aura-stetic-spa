@@ -49,6 +49,12 @@ export class ReservaApi {
     return this.http.get<Reserva[]>(this.url);
   }
 
+  consultarDisponibilidad(fecha: string) {
+    return this.http.get<{ ocupados: string[] }>(`${this.url}/disponibilidad`, {
+      params: { fecha },
+    });
+  }
+
   consultarPorTelefono(telefono: string) {
     return this.http.get<ConsultaCita[]>(`${this.url}/cliente`, {
       params: { telefono },
